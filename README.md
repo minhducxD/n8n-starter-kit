@@ -58,15 +58,20 @@ Before clicking Execute, predict where the item will go when the example is empt
 
 **Debugging habit** · Start at the first node where the data differs from what you expected. Inspect its input, parameter values and output. A run that returns `needs_input` is a successful execution of the review branch.
 
-## 4. Rebuild the idea for another job
+## 4. Check a bookshop reply before sending it
 
-**Goal** · Apply the pattern with your own inputs.
+Use the same branching pattern to help the fictional bookshop decide which replies a person can review and which questions still need an answer.
 
-1. In a fresh workflow, connect **Manual Trigger** → **Edit Fields** → **If**. In **Edit Fields**, set three string fields named `question`, `sourceExcerpt` and `sourceUrl`.
-2. In **If**, add three **String → is not empty** conditions and combine them with **And**. Use expressions such as `{{ ($json.sourceExcerpt ?? '').trim() }}` to treat spaces as empty. Repeat with each field name.
-3. Connect the true and false outputs to separate **Edit Fields** nodes. Give the first a `status` field of `ready_for_review` and the second `needs_source`. Turn on **Include Other Input Fields** in both so the next person can see the original notes.
+1. In a fresh workflow, connect **Manual Trigger** → **Edit Fields** → **If**. In **Edit Fields**, add two string fields named `question` and `draftReply`.
+2. In **If**, choose **String → is not empty** and use `{{ ($json.draftReply ?? '').trim() }}` as the value. A reply containing only spaces will count as empty.
+3. Connect each output to its own **Edit Fields** node. On the true branch, set `status` to `ready_for_review`. On the false branch, set it to `needs_answer`. Turn on **Include Other Input Fields** in both nodes so the reviewer can see the customer's question.
 
-**Check** · Try “How high is Chư Nâm?” with the short excerpt “Cách mực nước biển 1.472 m, ngọn núi Chư Nâm” and the [Biển Hồ visitor guide](https://bienho.gialai.gov.vn/thong-bao-van-ban-moi/gioi-thieu-diem-van-hoa-du-lich-tren-dia-ban-xa-bien-ho.html) as the source. Then ask “Is there a tour this Saturday?” and clear the evidence fields. Verify that the two entries land in different branches. A complete record is ready for a person to read and verify.
+Run the workflow twice and check the last node’s output.
+
+| `question` | What to enter in `draftReply` | Expected `status` |
+| --- | --- | --- |
+| What time do you open on Saturday? | We open at 10 am on Saturdays. | `ready_for_review` |
+| Can I reserve a book? | Leave the field empty | `needs_answer` |
 
 **Stretch** · Use an [n8n Form Trigger](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.formtrigger) to collect the same fields into a new workflow. Test the form with its **Test URL**. Save reviewable entries in an [n8n Data Table](https://docs.n8n.io/build/work-with-data/data-tables.md), then submit the same sample cases again.
 
