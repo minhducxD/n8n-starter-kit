@@ -1,0 +1,156 @@
+{
+  "id": "ContentRepurpose",
+  "name": "Content Repurposer — Draft Lab",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "88119239-0472-4ff8-844c-ea6bf02096fa",
+      "name": "Run draft lab",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "parameters": {}
+    },
+    {
+      "id": "9dfba40c-ecf8-4821-b604-e9aa46926230",
+      "name": "Enter source notes",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 0],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c80dccfa-ecca-4d9b-98c5-a4df39f0210f",
+              "name": "title",
+              "type": "string",
+              "value": "How an n8n workflow runs"
+            },
+            {
+              "id": "5790786b-e1a6-4f04-8451-97bf76399a38",
+              "name": "mainPoint",
+              "type": "string",
+              "value": "A trigger starts the workflow, then each node works on data from the previous step."
+            },
+            {
+              "id": "83ae3b8e-924b-48c0-ab98-a32a21bf2bb7",
+              "name": "example",
+              "type": "string",
+              "value": "A form submission starts a workflow that checks the submitted fields before creating a draft."
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4b6530d6-85f2-4439-b64c-9dc21807c57c",
+      "name": "Source notes complete?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [480, 0],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "de50f95f-3695-46fe-8c48-0f0b6c4f43ba",
+              "leftValue": "={{ ($json.title ?? '').trim() }}",
+              "rightValue": "",
+              "operator": { "type": "string", "operation": "notEmpty", "singleValue": true }
+            },
+            {
+              "id": "a6a925c1-837e-4902-860b-2ebd434c2f3a",
+              "leftValue": "={{ ($json.mainPoint ?? '').trim() }}",
+              "rightValue": "",
+              "operator": { "type": "string", "operation": "notEmpty", "singleValue": true }
+            },
+            {
+              "id": "66a21e03-524d-4d81-bc97-2f9fb676e09c",
+              "leftValue": "={{ ($json.example ?? '').trim() }}",
+              "rightValue": "",
+              "operator": { "type": "string", "operation": "notEmpty", "singleValue": true }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "92ed2e80-f998-4bc2-8b88-004c003ca671",
+      "name": "Format drafts for review",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [740, -100],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "02dcad61-6053-4b42-afda-2de166209296",
+              "name": "status",
+              "type": "string",
+              "value": "needs_review"
+            },
+            {
+              "id": "65328c29-ae5a-499e-807c-f77c5ffec672",
+              "name": "linkedinDraft",
+              "type": "string",
+              "value": "={{ $json.title.trim() }}\n\n{{ $json.mainPoint.trim() }}\n\nFor example, consider this workflow:\n{{ $json.example.trim() }}\n\nWhere would this fit in your work?"
+            },
+            {
+              "id": "82b9256b-6fae-4b25-a155-8af84a37f014",
+              "name": "shortVideoOutline",
+              "type": "string",
+              "value": "=Opening: {{ $json.title.trim() }}\nExplain: {{ $json.mainPoint.trim() }}\nShow: {{ $json.example.trim() }}\nClose: Show the input and output side by side."
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e0ee93b9-e245-45ee-aa4f-b4c486aa7b3e",
+      "name": "Return missing input message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [740, 100],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dd2d8c57-d3ee-4bc8-a708-4432f4f9563a",
+              "name": "status",
+              "type": "string",
+              "value": "needs_input"
+            },
+            {
+              "id": "b88fe0b1-5120-4305-887e-624fd6243f2e",
+              "name": "message",
+              "type": "string",
+              "value": "Fill in a title, a main point, and one concrete example in Enter source notes."
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Run draft lab": {
+      "main": [[{ "node": "Enter source notes", "type": "main", "index": 0 }]]
+    },
+    "Enter source notes": {
+      "main": [[{ "node": "Source notes complete?", "type": "main", "index": 0 }]]
+    },
+    "Source notes complete?": {
+      "main": [
+        [{ "node": "Format drafts for review", "type": "main", "index": 0 }],
+        [{ "node": "Return missing input message", "type": "main", "index": 0 }]
+      ]
+    }
+  }
+}

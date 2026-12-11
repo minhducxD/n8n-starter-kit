@@ -1,0 +1,80 @@
+{
+  "name": "Bookshop hours — Webhook Lab",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "53526e70-39d7-495a-a513-1d797230c084",
+      "name": "Receive a bookshop question",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "webhookId": "c56e5056-809d-4d4a-9a19-20b2bc5dc212",
+      "position": [0, 0],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bookshop-demo-hours",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "e63f48e5-897b-49b4-852e-aca84cb40963",
+      "name": "Asks about Saturday?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [240, 0],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "697bca04-1da2-478a-85a0-68100160e7a5",
+              "leftValue": "={{ typeof $json.body?.question === 'string' ? $json.body.question.toLowerCase() : '' }}",
+              "rightValue": "saturday",
+              "operator": { "type": "string", "operation": "contains" }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9fcaf0ec-0f39-4b6f-b4cd-d5e1a3bd8371",
+      "name": "Reply with Saturday hours",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [500, -100],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"status\":\"answered\",\"answer\":\"We open at 10 am on Saturdays.\"}",
+        "options": {}
+      }
+    },
+    {
+      "id": "ffb95d49-eee8-4443-9e43-1417105d6544",
+      "name": "Reply with a fallback",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [500, 100],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"status\":\"needs_review\",\"answer\":\"This demo only has Saturday opening hours.\"}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Receive a bookshop question": {
+      "main": [[{ "node": "Asks about Saturday?", "type": "main", "index": 0 }]]
+    },
+    "Asks about Saturday?": {
+      "main": [
+        [{ "node": "Reply with Saturday hours", "type": "main", "index": 0 }],
+        [{ "node": "Reply with a fallback", "type": "main", "index": 0 }]
+      ]
+    }
+  }
+}
